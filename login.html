@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Grocery Store - Login</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .login-box {
+            background: #fff;
+            padding: 25px;
+            width: 350px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        label {
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 8px;
+            margin: 8px 0 15px;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background: #2e7d32;
+            color: white;
+            border: none;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1b5e20;
+        }
+
+        .error {
+            color: red;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .register {
+            margin-top: 15px;
+            text-align: center;
+        }
+
+        .register a {
+            color: #1976d2;
+            text-decoration: none;
+        }
+
+        ul {
+            font-size: 13px;
+            color: #555;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-box">
+    <h2>Customer Login</h2>
+
+    <div id="errorMsg" class="error"></div>
+
+    <label>Customer ID</label>
+    <input type="text" id="customerId" placeholder="Enter Customer ID">
+
+    <label>Password</label>
+    <input type="password" id="password" maxlength="30" placeholder="Enter Password">
+
+    <!-- <ul>
+        <li>Maximum 30 characters</li>
+        <li>At least 1 uppercase letter</li>
+        <li>At least 1 number</li>
+        <li>At least 1 special character</li>
+    </ul> -->
+
+    <button onclick="login()">Login</button>
+
+    <div class="register">
+        New User? <a href="register.html">Register Yourself</a>
+    </div>
+</div>
+
+<script>
+    // Dummy registered user (assumed from US_UI_001)
+    if (!localStorage.getItem("users")) {
+        const users = [
+            {
+                customerId: "CUST1001",
+                password: "Test@123"
+            }
+        ];
+        localStorage.setItem("users", JSON.stringify(users));
+    }
+
+    function login() {
+        const cid = document.getElementById("customerId").value.trim();
+        const pwd = document.getElementById("password").value.trim();
+        const errorMsg = document.getElementById("errorMsg");
+
+        const users = JSON.parse(localStorage.getItem("users")) || [];
+
+        const user = users.find(u => u.customerId === cid);
+
+        if (!user && pwd === "") {
+            errorMsg.innerText = "ID/password not valid";
+            return;
+        }
+
+        if (!user) {
+            errorMsg.innerText = "ID not valid";
+            return;
+        }
+
+        if (user.password !== pwd) {
+            errorMsg.innerText = "Password not valid";
+            return;
+        }
+
+        // Successful login
+        localStorage.setItem("loggedInUser", cid);
+        window.location.href = "home.html";
+    }
+</script>
+
+</body>
+</html>

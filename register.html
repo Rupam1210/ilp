@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Customer Registration</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #eef2f3;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            background: #fff;
+            padding: 25px;
+            width: 420px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        label {
+            font-weight: bold;
+            display: block;
+            margin-top: 10px;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 8px;
+            margin-top: 5px;
+        }
+
+        textarea {
+            resize: none;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 20px;
+            padding: 10px;
+            background: #1976d2;
+            color: #fff;
+            border: none;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0d47a1;
+        }
+
+        .success {
+            color: green;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .ack {
+            margin-top: 10px;
+        }
+
+        .link {
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .link a {
+            text-decoration: none;
+            color: #1976d2;
+        }
+         ul {
+            font-size: 13px;
+            color: #555;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container" id="formBox">
+    <h2>Customer Registration</h2>
+
+    <label>Customer Name</label>
+    <input type="text" id="name" maxlength="50">
+
+    <label>Email</label>
+    <input type="text" id="email">
+
+    <label>Password</label>
+    <input type="password" id="password" maxlength="30">
+    <ul>
+        <li>Maximum 30 characters</li>
+        <li>At least 1 uppercase letter</li>
+        <li>At least 1 number</li>
+        <li>At least 1 special character</li>
+    </ul>
+
+    <label>Address</label>
+    <textarea id="address" maxlength="100"></textarea>
+
+    <label>Contact Number</label>
+    <input type="text" id="contact" maxlength="10">
+
+    <button onclick="register()">Register</button>
+
+    <div class="link">
+        Already registered? <a href="login.html">Login here</a>
+    </div>
+</div>
+
+<!-- Acknowledgement Screen -->
+<div class="container" id="ackBox" style="display:none;">
+    <div class="success">Customer Registration successful.</div>
+
+    <div class="ack">
+        <p><b>Customer ID:</b> <span id="ackId"></span></p>
+        <p><b>Customer Name:</b> <span id="ackName"></span></p>
+        <p><b>Email:</b> <span id="ackEmail"></span></p>
+    </div>
+
+    <div class="link">
+        <a href="login.html">Go to Login</a>
+    </div>
+</div>
+
+<script>
+    function generateCustomerId() {
+        return "CUST" + Math.floor(100000 + Math.random() * 900000);
+    }
+
+    function register() {
+        const name = document.getElementById("name").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value.trim();
+        const address = document.getElementById("address").value.trim();
+        const contact = document.getElementById("contact").value.trim();
+
+        // ===== Validations =====
+
+        // Customer Name
+        if (!name) {
+            alert("Customer Name must not be blank");
+            return;
+        }
+        if (!/^[A-Za-z ]+$/.test(name)) {
+            alert("Customer Name must have alphabets only");
+            return;
+        }
+
+        // Email
+        if (!email) {
+            alert("Email must not be blank");
+            return;
+        }
+        if (!email.includes("@")) {
+            alert("Email id not valid");
+            return;
+        }
+
+        // Password
+        if (!password) {
+            alert("Password must not be blank");
+            return;
+        }
+        const pwdRegex = /^(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).{5,}$/;
+        if (!pwdRegex.test(password)) {
+            alert("Password is not matching the criteria");
+            return;
+        }
+
+        // Address
+        if (!address) {
+            alert("Address must not be blank");
+            return;
+        }
+
+        // Contact Number
+        if (!contact) {
+            alert("Contact Number must not be blank");
+            return;
+        }
+        if (!/^\d+$/.test(contact)) {
+            alert("Contact number must not have any alphabets");
+            return;
+        }
+
+        // ===== Check Existing User =====
+        let users = JSON.parse(localStorage.getItem("users")) || [];
+        if (users.some(u => u.email === email)) {
+            alert("Customer already exists. Please login.");
+            window.location.href = "login.html";
+            return;
+        }
+
+        // ===== Save to Registration Table (localStorage) =====
+        const customerId = generateCustomerId();
+
+        const newUser = {
+            customerId,
+            name,
+            email,
+            password,
+            address,
+            contact
+        };
+
+        users.push(newUser);
+        localStorage.setItem("users", JSON.stringify(users));
+
+        // ===== Acknowledgement Screen =====
+        document.getElementById("formBox").style.display = "none";
+        document.getElementById("ackBox").style.display = "block";
+
+        document.getElementById("ackId").innerText = customerId;
+        document.getElementById("ackName").innerText = name;
+        document.getElementById("ackEmail").innerText = email;
+    }
+</script>
+
+</body>
+</html>

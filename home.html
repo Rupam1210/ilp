@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Online Grocery Store</title>
+
+<style>
+:root {
+    --primary:#2e7d32;
+    --secondary:#1976d2;
+    --bg:#f4f6f8;
+    --card:#fff;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin:0;
+    font-family: "Segoe UI", sans-serif;
+    background: var(--bg);
+}
+
+/* NAVBAR */
+.navbar {
+    background: var(--primary);
+    color:white;
+    padding:14px 30px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.nav-left a, .nav-right a {
+    color:white;
+    text-decoration:none;
+    margin-right:18px;
+    font-weight:600;
+}
+
+.badge {
+    background:red;
+    padding:2px 8px;
+    border-radius:50%;
+    font-size:12px;
+}
+
+/* HEADER */
+.header {
+    text-align:center;
+    margin:25px 0;
+    font-size:26px;
+    font-weight:600;
+}
+
+/* PRODUCTS */
+.products {
+    padding:30px;
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+    gap:25px;
+}
+
+.product {
+    background:var(--card);
+    border-radius:10px;
+    padding:20px;
+    text-align:center;
+    box-shadow:0 6px 18px rgba(0,0,0,0.1);
+    transition:transform .2s;
+}
+
+.product:hover { transform:translateY(-5px); }
+
+.price {
+    color:var(--primary);
+    font-weight:bold;
+    font-size:18px;
+}
+
+.product button {
+    margin-top:12px;
+    padding:10px;
+    width:100%;
+    background:var(--secondary);
+    color:white;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+/* SECTIONS */
+.section { display:none; padding:30px; }
+
+.card {
+    background:var(--card);
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 6px 18px rgba(0,0,0,.1);
+}
+
+/* PROFILE */
+input, textarea {
+    width:100%;
+    padding:8px;
+    margin-bottom:12px;
+}
+
+.save-btn {
+    background:var(--primary);
+    color:white;
+    border:none;
+    padding:10px;
+    width:100%;
+    border-radius:6px;
+}
+
+/* CART */
+.cart-container {
+    display:flex;
+    gap:25px;
+}
+
+.cart-left, .cart-right { width:50%; }
+
+.cart-item {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:10px;
+}
+
+.qty button {
+    padding:2px 6px;
+}
+
+.delete {
+    background:red;
+    color:white;
+    border:none;
+    padding:4px 6px;
+}
+
+/* INVOICE */
+.success {
+    color:green;
+    font-weight:bold;
+    margin-bottom:10px;
+}
+
+table {
+    width:100%;
+    border-collapse:collapse;
+}
+
+td, th {
+    border:1px solid #ccc;
+    padding:8px;
+    text-align:center;
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+    <div class="nav-left">
+        <a href="#" onclick="showHome()">Home</a>
+        <a href="#" onclick="showProfile()">My Profile</a>
+        <a href="#" onclick="showCart()">Cart <span class="badge" id="cartCount">0</span></a>
+    </div>
+    <div class="nav-right">
+        <a href="#" onclick="logout()">Logout</a>
+    </div>
+</div>
+
+<!-- HOME -->
+<div id="homeSection">
+    <div class="header">Hello <span id="username"></span> to Online Grocery Store 🛒</div>
+    <div class="products" id="productList"></div>
+</div>
+
+<!-- PROFILE -->
+<div class="section" id="profileSection">
+    <div class="card">
+        <h2>My Profile</h2>
+        <input id="pname">
+        <input id="pemail" disabled>
+        <textarea id="paddress"></textarea>
+        <input id="pcontact">
+        <button class="save-btn" onclick="saveProfile()">Save</button>
+    </div>
+</div>
+
+<!-- CART -->
+<div class="section" id="cartSection">
+    <div class="cart-container">
+        <div class="cart-left card" id="cartItems"></div>
+        <div class="cart-right card">
+            <h3>Summary</h3>
+            <div id="summary"></div>
+            <button class="save-btn" onclick="checkout()">Checkout</button>
+        </div>
+    </div>
+    <div id="invoice"></div>
+</div>
+
+<script>
+const loggedUserId = localStorage.getItem("loggedInUser");
+if(!loggedUserId) location.href="login.html";
+
+let users = JSON.parse(localStorage.getItem("users"))||[];
+let currentUser = users.find(u=>u.customerId===loggedUserId);
+username.innerText=currentUser.name;
+
+/* PRODUCTS */
+const products=[
+{name:"Rice",price:50},{name:"Wheat",price:40},{name:"Milk",price:30},
+{name:"Sugar",price:45},{name:"Oil",price:120},{name:"Eggs",price:6},
+{name:"Bread",price:35},{name:"Fruits",price:60},
+{name:"Vegetables",price:55},{name:"Pulses",price:90},{name:"Tea",price:150}
+];
+
+let cart = JSON.parse(localStorage.getItem("cart"))||[];
+
+function loadProducts(){
+productList.innerHTML="";
+products.forEach(p=>{
+productList.innerHTML+=`
+<div class="product">
+<h3>${p.name}</h3>
+<div class="price">₹${p.price}</div>
+<button onclick='addToCart(${JSON.stringify(p)})'>Add to Cart</button>
+</div>`;
+});
+}
+
+function addToCart(p){
+let item=cart.find(i=>i.name===p.name);
+item?item.qty++:cart.push({...p,qty:1});
+saveCart();
+}
+
+function saveCart(){
+localStorage.setItem("cart",JSON.stringify(cart));
+cartCount.innerText=cart.reduce((s,i)=>s+i.qty,0);
+}
+
+/* NAV */
+function hideAll(){
+homeSection.style.display="none";
+profileSection.style.display="none";
+cartSection.style.display="none";
+}
+function showHome(){hideAll();homeSection.style.display="block";}
+function showProfile(){
+hideAll();profileSection.style.display="block";
+pname.value=currentUser.name;
+pemail.value=currentUser.email;
+paddress.value=currentUser.address;
+pcontact.value=currentUser.contact;
+}
+function showCart(){hideAll();cartSection.style.display="block";loadCart();}
+
+/* PROFILE */
+function saveProfile(){
+currentUser.name=pname.value;
+currentUser.address=paddress.value;
+currentUser.contact=pcontact.value;
+localStorage.setItem("users",JSON.stringify(users));
+alert("Profile Updated");
+}
+
+/* CART */
+function loadCart(){
+cartItems.innerHTML="";
+let total=0;
+cart.forEach((c,i)=>{
+let amt=c.price*c.qty;
+total+=amt;
+cartItems.innerHTML+=`
+<div class="cart-item">
+${c.name} ₹${c.price}
+<div class="qty">
+<button onclick="updateQty(${i},-1)">-</button>
+${c.qty}
+<button onclick="updateQty(${i},1)">+</button>
+</div>
+₹${amt}
+<button class="delete" onclick="removeItem(${i})">X</button>
+</div>`;
+});
+summary.innerHTML=`<b>Total:</b> ₹${total}`;
+}
+
+function updateQty(i,d){
+cart[i].qty+=d;
+if(cart[i].qty<=0) cart.splice(i,1);
+saveCart();loadCart();
+}
+
+function removeItem(i){
+cart.splice(i,1);saveCart();loadCart();
+}
+
+/* CHECKOUT */
+function checkout(){
+if(cart.length===0)return alert("Cart empty");
+let total=cart.reduce((s,i)=>s+i.price*i.qty,0);
+invoice.innerHTML=`
+<div class="card">
+<p class="success">Order Placed Successfully</p>
+<table>
+<tr><th>Product</th><th>Qty</th><th>Amount</th></tr>
+${cart.map(i=>`<tr><td>${i.name}</td><td>${i.qty}</td><td>₹${i.price*i.qty}</td></tr>`).join("")}
+<tr><th colspan="2">Total</th><th>₹${total}</th></tr>
+</table>
+</div>`;
+cart=[];saveCart();localStorage.removeItem("cart");
+}
+
+/* LOGOUT */
+function logout(){
+localStorage.removeItem("loggedInUser");
+location.href="login.html";
+}
+
+loadProducts();saveCart();
+</script>
+
+</body>
+</html>
